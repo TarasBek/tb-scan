@@ -1,0 +1,54 @@
+name: Android test APK
+
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq autoconf automake libtool autoconf-archive gettext autopoint pkg-config
+
+      - name: Cache native deps
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/tbscan-native/prefix
+            ~/tbscan-native/sane.tar.gz
+          key: native-${{ hashFiles('android/native/build_native.sh') }}
+
+      - name: Build native driver (SANE genesys + libusb + JNI)
+        run: bash android/native/build_native.sh "$GITHUB_WORKSPACE/android/app/src/main/jniLibs"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build APK
+        working-directory: android
+        run: gradle --no-daemon assembleRelease
+
+      - name: Publish
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk TB-Scan-Android.apk
+          gh release delete android-test --yes --cleanup-tag || true
+          gh release create android-test TB-Scan-Android.apk \
+            --title "TB Scan Android (тест) #${{ github.run_number }}" \
+            --notes "Тестовий APK для сканування Canon LiDE 210 з телефона." \
+            --prerelease --latest=false
+        env:
+          GH_TOKEN: ${{ github.token }}

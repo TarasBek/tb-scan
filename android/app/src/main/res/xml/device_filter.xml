@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Canon (0x04a9) LiDE 210 = 0x190a, LiDE 110 = 0x1909, LiDE 120 = 0x190e, LiDE 220 = 0x190f -->
+    <usb-device vendor-id="1193" product-id="6410" />
+    <usb-device vendor-id="1193" product-id="6409" />
+    <usb-device vendor-id="1193" product-id="6414" />
+    <usb-device vendor-id="1193" product-id="6415" />
+</resources>

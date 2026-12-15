@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application'
+}
+
+def vc = (System.getenv("GITHUB_RUN_NUMBER") ?: "1") as Integer
+
+android {
+    namespace 'at.tbtransport.tbscan'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'at.tbtransport.tbscan'
+        minSdk 26
+        targetSdk 34
+        versionCode vc
+        versionName "0.1." + vc
+        ndk { abiFilters 'arm64-v8a' }
+    }
+
+    signingConfigs {
+        test {
+            storeFile file('tbscan-test.jks')
+            storePassword 'tbscantest'
+            keyAlias 'tbscan'
+            keyPassword 'tbscantest'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.test
+        }
+        debug {
+            signingConfig signingConfigs.test
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packagingOptions {
+        jniLibs { useLegacyPackaging true }
+    }
+}
