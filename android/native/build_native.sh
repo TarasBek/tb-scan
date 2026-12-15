@@ -16,7 +16,7 @@ export CXX="$TC/bin/${HOST}${API}-clang++"
 export AR="$TC/bin/llvm-ar"
 export RANLIB="$TC/bin/llvm-ranlib"
 export STRIP="$TC/bin/llvm-strip"
-export CFLAGS="-O2 -fPIC"
+export CFLAGS="-O2 -fPIC -Wno-error=incompatible-function-pointer-types -Wno-error=int-conversion -Wno-error=implicit-function-declaration"
 export CXXFLAGS="-O2 -fPIC"
 
 WORK="${WORK:-$HOME/tbscan-native}"
