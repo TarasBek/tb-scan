@@ -50,5 +50,12 @@ jobs:
             --title "TB Scan Android (тест) #${{ github.run_number }}" \
             --notes "Тестовий APK для сканування Canon LiDE 210 з телефона." \
             --prerelease --latest=false
+          # окремо сам драйвер (libtbscan.so) для вбудовування в TB Transport
+          cp android/app/src/main/jniLibs/arm64-v8a/libtbscan.so libtbscan-arm64.so
+          gh release delete native-lib --yes --cleanup-tag || true
+          gh release create native-lib libtbscan-arm64.so \
+            --title "TB Scan native driver (arm64) #${{ github.run_number }}" \
+            --notes "SANE genesys + libusb + JNI (at.tbtransport.tbscan.NativeScanner) для Android arm64." \
+            --prerelease --latest=false
         env:
           GH_TOKEN: ${{ github.token }}
